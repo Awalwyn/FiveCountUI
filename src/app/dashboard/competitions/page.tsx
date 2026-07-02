@@ -18,6 +18,7 @@ import {
 import { getAthleteByUserId, AthleteProfile } from '@/lib/api/athletes';
 import { formatScore } from '@/lib/utils/formatScore';
 import { PostComposerModal } from '@/components/PostComposerModal';
+import { RoleGuard } from '@/components/auth/RoleGuard';
 
 const EVENT_DISPLAY_NAMES: Record<EventType, string> = {
   ALL_AROUND: 'All Around',
@@ -48,10 +49,13 @@ const addMeetSchema = z.object({
   { message: 'At least one event score is required' }
 );
 
+type AddMeetFormInput = z.input<typeof addMeetSchema>;
+type AddMeetFormData = z.output<typeof addMeetSchema>;
+
 
 export default function CompetitionsPage() {
   const router = useRouter();
-  const { user } = useAuth();
+  const { user, role } = useAuth();
 
   // Athlete profile state
   const [athleteProfile, setAthleteProfile] = useState<AthleteProfile | null>(null);
@@ -92,8 +96,8 @@ export default function CompetitionsPage() {
     handleSubmit: handleMeetSubmit,
     formState: { errors: meetErrors },
     reset: resetMeet,
-  } = useForm({
-    resolver: zodResolver(addMeetSchema) as any,
+  } = useForm<AddMeetFormInput, undefined, AddMeetFormData>({
+    resolver: zodResolver(addMeetSchema),
     defaultValues: {
       meetName: '',
       meetDate: '',
@@ -110,18 +114,18 @@ export default function CompetitionsPage() {
   // Fetch athlete profile on mount
   useEffect(() => {
     async function loadProfile() {
-      if (!user) return;
+      if (!user || role !== 'ATHLETE') return;
       try {
         const profile = await getAthleteByUserId(user.id);
         setAthleteProfile(profile);
-      } catch (error) {
+      } catch {
         setProfileError('Please create your profile first to add competition results');
       } finally {
         setProfileLoading(false);
       }
     }
     loadProfile();
-  }, [user]);
+  }, [role, user]);
 
   // Fetch competition results
   useEffect(() => {
@@ -139,8 +143,16 @@ export default function CompetitionsPage() {
     loadResults();
   }, [athleteProfile]);
 
+  if (role !== 'ATHLETE') {
+    return (
+      <RoleGuard allowedRoles={['ATHLETE']}>
+        <div />
+      </RoleGuard>
+    );
+  }
+
   // Add new meet
-  async function onAddMeet(data: any) {
+  async function onAddMeet(data: AddMeetFormData) {
     if (!athleteProfile) return;
     try {
       setIsAddMeetSubmitting(true);
@@ -662,7 +674,7 @@ export default function CompetitionsPage() {
               {/* Event Scores Section */}
               <div>
                 <label className="input-label block mb-3">Event Scores</label>
-                <p className="text-gray-500 text-sm mb-4">(leave blank if you didn't compete in an event)</p>
+                <p className="text-gray-500 text-sm mb-4">(leave blank if you didn&apos;t compete in an event)</p>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>

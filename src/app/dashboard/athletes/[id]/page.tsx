@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { addProspect } from '@/lib/api/recruiting';
 import Link from 'next/link';
+import { RoleGuard } from '@/components/auth/RoleGuard';
 
 interface AthleteDetail {
   id: string;
@@ -25,7 +26,7 @@ interface AthleteDetail {
 export default function CoachAthleteDetailPage() {
   const params = useParams();
   const athleteId = params.id as string;
-  const { user } = useAuth();
+  const { role } = useAuth();
   const [athlete, setAthlete] = useState<AthleteDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +34,7 @@ export default function CoachAthleteDetailPage() {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!athleteId) return;
+    if (!athleteId || role !== 'COACH') return;
 
     async function loadAthleteDetail() {
       try {
@@ -71,10 +72,10 @@ export default function CoachAthleteDetailPage() {
     }
 
     loadAthleteDetail();
-  }, [athleteId]);
+  }, [athleteId, role]);
 
   const handleAddProspect = async () => {
-    if (!athlete) return;
+    if (!athlete || role !== 'COACH') return;
 
     try {
       setIsAddingProspect(true);
@@ -87,6 +88,14 @@ export default function CoachAthleteDetailPage() {
       setIsAddingProspect(false);
     }
   };
+
+  if (role !== 'COACH') {
+    return (
+      <RoleGuard allowedRoles={['COACH']}>
+        <div />
+      </RoleGuard>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -105,7 +114,8 @@ export default function CoachAthleteDetailPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <RoleGuard allowedRoles={['COACH']}>
+      <div className="space-y-6">
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
@@ -172,6 +182,7 @@ export default function CoachAthleteDetailPage() {
       <Link href="/dashboard/recruiting" className="text-gray-400 hover:text-white transition-colors">
         ← Back to Recruiting
       </Link>
-    </div>
+      </div>
+    </RoleGuard>
   );
 }

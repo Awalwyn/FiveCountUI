@@ -2,8 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { getRoster, getCoachStats, getTeamStats } from '@/lib/api/recruiting';
+import { getRoster } from '@/lib/api/recruiting';
 import Link from 'next/link';
+import { RoleGuard } from '@/components/auth/RoleGuard';
 
 interface RosterAthlete {
   id?: string;
@@ -15,27 +16,22 @@ interface RosterAthlete {
 }
 
 export default function RosterPage() {
-  const { user } = useAuth();
+  const { user, role } = useAuth();
   const [athletes, setAthletes] = useState<RosterAthlete[]>([]);
-  const [stats, setStats] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!user?.id) return;
+    if (!user?.id || role !== 'COACH') return;
 
     async function loadRoster() {
       try {
         setIsLoading(true);
         setError(null);
 
-        const [rosterData, statsData] = await Promise.all([
-          getRoster(50).then((res) => res.data || []),
-          getCoachStats(),
-        ]);
+        const rosterData = await getRoster(50).then((res) => res.data || []);
 
-        setAthletes(rosterData as any);
-        setStats(statsData);
+        setAthletes(rosterData as RosterAthlete[]);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to load roster');
       } finally {
@@ -44,7 +40,15 @@ export default function RosterPage() {
     }
 
     loadRoster();
-  }, [user?.id]);
+  }, [role, user?.id]);
+
+  if (role !== 'COACH') {
+    return (
+      <RoleGuard allowedRoles={['COACH']}>
+        <div />
+      </RoleGuard>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -95,7 +99,8 @@ export default function RosterPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <RoleGuard allowedRoles={['COACH']}>
+      <div className="space-y-6">
       <div>
         <h1 className="heading-display text-4xl text-white mb-2">Committed Roster</h1>
         <p className="text-gray-400">Your {athletes.length} committed athletes</p>
@@ -172,6 +177,7 @@ export default function RosterPage() {
           </Link>
         </div>
       )}
-    </div>
+      </div>
+    </RoleGuard>
   );
 }
