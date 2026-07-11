@@ -2,23 +2,22 @@
 
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { getCoachStats, getRoster, getCoachActivity } from '@/lib/api/recruiting';
-import { searchAthletes } from '@/lib/api/athletes';
-import { checkProfileCompleteness } from '@/lib/api/coaches';
+import {
+  getCoachStats,
+  getRoster,
+  getCoachActivity,
+  type CoachActivity,
+  type CoachStats,
+  type PipelineStage,
+  type RosterAthlete,
+} from '@/lib/api/recruiting';
+import { searchAthletes, type AthleteSearchResult } from '@/lib/api/athletes';
+import { checkProfileCompleteness, type ProfileCompletenessResponse } from '@/lib/api/coaches';
 import { PipelineStageCard } from './PipelineStageCard';
 import { RosterCard } from './RosterCard';
 import { StatCardSkeleton } from './StatCardSkeleton';
 import { ActivityFeed } from './ActivityFeed';
 import { RecommendedPanel } from './RecommendedPanel';
-
-interface RosterAthlete {
-  id?: string;
-  firstName: string;
-  lastName: string;
-  gradYear: number;
-  recruitingStatus: string;
-  topEvents?: Array<{ event: string; averageScore: number }>;
-}
 
 interface RosterStats {
   total: number;
@@ -60,10 +59,10 @@ function calculateRosterStats(roster: RosterAthlete[]): RosterStats {
 
 export function CoachDashboard() {
   const { user } = useAuth();
-  const [stats, setStats] = useState<any>(null);
+  const [stats, setStats] = useState<CoachStats | null>(null);
   const [roster, setRoster] = useState<RosterAthlete[] | null>(null);
-  const [activity, setActivity] = useState<any>(null);
-  const [search, setSearch] = useState<any>(null);
+  const [activity, setActivity] = useState<CoachActivity[] | null>(null);
+  const [search, setSearch] = useState<AthleteSearchResult[] | null>(null);
   const [profileComplete, setProfileComplete] = useState<boolean | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -74,7 +73,13 @@ export function CoachDashboard() {
       try {
         setError(null);
 
-        const [statsData, rosterData, activityData, searchData, completenessData] = await Promise.all([
+        const [statsData, rosterData, activityData, searchData, completenessData]: [
+          CoachStats | null,
+          RosterAthlete[],
+          CoachActivity[],
+          AthleteSearchResult[],
+          ProfileCompletenessResponse | null,
+        ] = await Promise.all([
           getCoachStats().catch(() => null),
           getRoster(50).then((res) => res.data || []).catch(() => []),
           getCoachActivity(10).then((res) => res.data || []).catch(() => []),
@@ -83,7 +88,7 @@ export function CoachDashboard() {
         ]);
 
         setStats(statsData);
-        setRoster(rosterData as any);
+        setRoster(rosterData);
         setActivity(activityData);
         setSearch(searchData);
         setProfileComplete(completenessData?.complete ?? null);
@@ -112,7 +117,7 @@ export function CoachDashboard() {
     'COMMITTED',
   ] as const;
 
-  const STAGE_TO_STATS_KEY: Record<string, keyof typeof stats> = {
+  const STAGE_TO_STATS_KEY: Record<PipelineStage, keyof CoachStats> = {
     WATCHING: 'watching',
     CONTACTED: 'contacted',
     IN_TALKS: 'inTalks',
@@ -148,7 +153,7 @@ export function CoachDashboard() {
       <div className="min-h-[100px]">
         <h2 className="heading-display text-xl text-white mb-4">Recruiting Pipeline</h2>
         {stats ? (
-          <div className="grid grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {stageOrder.map((stage) => (
               <PipelineStageCard
                 key={stage}
@@ -179,8 +184,8 @@ export function CoachDashboard() {
       </div>
 
       {/* Activity Feed & Recommended */}
-      <div className="grid grid-cols-3 gap-6">
-        <div className="col-span-2 min-h-[250px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="min-h-[250px] lg:col-span-2">
           <h2 className="heading-display text-xl text-white mb-4">Activity</h2>
           {activity ? <ActivityFeed activities={activity} /> : <ActivityFeedSkeleton />}
         </div>

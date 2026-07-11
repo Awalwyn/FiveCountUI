@@ -7,6 +7,7 @@ import {
   AthleteSearchResult,
 } from '@/lib/api/athletes';
 import { EventType } from '@/lib/api/competitions';
+import { Filter, MapPin, Search, Star } from 'lucide-react';
 
 const STATES = [
   'AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA',
@@ -79,40 +80,33 @@ export default function AthletesSearchPage() {
   }, []);
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div>
-        <h1 className="heading-display text-4xl text-white mb-2">
-          Find Athletes
-        </h1>
-        <p className="text-gray-400">
-          {results.length} athletes match your criteria
-        </p>
-      </div>
+    <div className="space-y-6 max-w-7xl mx-auto">
+      <div className="flex flex-col xl:flex-row xl:items-end xl:justify-between gap-5 pb-6 border-b border-[#1f1f1f]">
+        <div>
+          <h1 className="heading-display text-4xl text-white mb-2">Find Athletes</h1>
+          <p className="text-[#a0a0a0]">{results.length} athletes match your criteria</p>
+        </div>
 
-      {/* Search Bar + Filters Row */}
-      <div className="space-y-4">
-        {/* Search Bar */}
-        <div className="flex gap-3">
-          <div className="flex-1 relative">
+        <div className="flex flex-col sm:flex-row gap-3 w-full xl:max-w-2xl">
+          <label className="relative flex-1">
+            <Search size={20} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#7f8794]" />
             <input
               type="text"
               placeholder="Search by name or club..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="input-field w-full pl-10"
+              className="w-full rounded-lg border border-[#1f1f1f] bg-[#111111] py-3.5 pl-12 pr-4 text-sm font-semibold text-white outline-none transition-colors placeholder:text-[#777777] focus:border-[#5EFF6E]"
             />
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">
-              🔍
-            </span>
-          </div>
-          <button className="btn-primary px-4 py-2 flex items-center gap-2">
-            <span>⚙️</span> Filters
+          </label>
+          <button className="btn-secondary flex items-center justify-center gap-2 px-5 py-3.5">
+            <Filter size={18} />
+            Filters
           </button>
         </div>
+      </div>
 
-        {/* Filter Tabs */}
-        <div className="flex gap-3 flex-wrap">
+      <div className="space-y-4">
+        <div className="flex gap-3 flex-wrap rounded-lg border border-[#1f1f1f] bg-[#111111] p-4">
           {/* Grad Year */}
           <select
             value={gradYear || ''}
@@ -120,7 +114,7 @@ export default function AthletesSearchPage() {
               setGradYear(e.target.value ? parseInt(e.target.value) : undefined);
               handleSearch(0);
             }}
-            className="input-field text-sm"
+            className="input-field min-w-40 text-sm"
           >
             <option value="">All Grad Years</option>
             {years.map((year) => (
@@ -137,7 +131,7 @@ export default function AthletesSearchPage() {
               setState(e.target.value || undefined);
               handleSearch(0);
             }}
-            className="input-field text-sm"
+            className="input-field min-w-40 text-sm"
           >
             <option value="">All States</option>
             {STATES.map((s) => (
@@ -154,7 +148,7 @@ export default function AthletesSearchPage() {
               setEvent((e.target.value as EventType) || undefined);
               handleSearch(0);
             }}
-            className="input-field text-sm"
+            className="input-field min-w-40 text-sm"
           >
             <option value="">All Events</option>
             {EVENTS.map((e) => (
@@ -183,70 +177,62 @@ export default function AthletesSearchPage() {
       {/* Results Grid */}
       {!loading && results.length > 0 && (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-4">
             {results.map((athlete) => {
               const initials = `${athlete.firstName[0]}${athlete.lastName[0]}`.toUpperCase();
-              const colors = ['bg-green-500', 'bg-blue-500', 'bg-purple-500', 'bg-yellow-500', 'bg-pink-500', 'bg-cyan-500'];
-              const colorIndex = athlete.id.charCodeAt(0) % colors.length;
               return (
                 <Link
                   key={athlete.id}
                   href={`/athletes/${athlete.id}`}
-                  className="bg-[#111111] border border-[#1f1f1f] rounded-lg p-5 hover:border-[#5EFF6E]/50 transition group cursor-pointer"
+                  className="relative overflow-hidden rounded-lg border border-[#1f1f1f] bg-[#111111] p-5 transition-colors hover:border-[#5EFF6E] group"
                 >
-                  {/* Header: Avatar + Name + Badge */}
-                  <div className="flex items-start gap-3 mb-3">
-                    {/* Avatar Initials */}
-                    <div className={`${colors[colorIndex]} w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0 text-white font-bold text-sm`}>
-                      {initials}
+                  <span className="absolute right-4 top-4 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3 py-1 text-xs font-bold text-emerald-400">
+                    Open
+                  </span>
+
+                  <div className="flex items-start gap-4">
+                    <div className="relative shrink-0">
+                      <div className="flex h-20 w-20 items-center justify-center rounded-full bg-[#16391d]">
+                        <span className="text-2xl font-bold text-[#5EFF6E]">
+                          {initials}
+                        </span>
+                      </div>
+                      {athlete.gradYear && (
+                        <span className="absolute -bottom-1 right-0 rounded-full bg-[#0a0a0a] border border-[#1f1f1f] px-2 py-1 text-[11px] font-bold text-white">
+                          {athlete.gradYear}
+                        </span>
+                      )}
                     </div>
 
-                    <div className="flex-1 min-w-0">
-                      {/* Name */}
-                      <h3 className="text-white font-bold text-sm group-hover:text-[#5EFF6E] transition truncate">
+                    <div className="min-w-0 flex-1 pr-16">
+                      <h3 className="font-semibold text-lg leading-tight text-white transition-colors group-hover:text-[#5EFF6E]">
                         {athlete.firstName} {athlete.lastName}
                       </h3>
-
-                      {/* Club */}
-                      <p className="text-gray-400 text-xs truncate">
-                        {athlete.clubName}
-                      </p>
-
-                      {/* Location */}
-                      <p className="text-gray-500 text-xs">
+                      <p className="text-sm text-[#a0a0a0] truncate mt-1">{athlete.clubName}</p>
+                      <p className="text-xs text-[#7f8794] flex items-center gap-1.5 mt-3">
+                        <MapPin size={14} />
                         {athlete.city}, {athlete.state}
                       </p>
-                    </div>
 
-                    {/* Status Badge - placeholder for now */}
-                    <span className="px-2 py-1 bg-green-500/20 text-green-300 border border-green-500/30 rounded text-xs font-medium flex-shrink-0 whitespace-nowrap">
-                      Open
-                    </span>
-                  </div>
+                      <div className="flex items-center gap-2 mt-4">
+                        <Star size={18} className="text-[#5EFF6E]" />
+                        <span className="font-semibold text-white">
+                          {athlete.topEvents?.find(e => e.event === 'ALL_AROUND')?.averageScore.toFixed(3) || '—'}
+                        </span>
+                        <span className="text-sm text-[#7f8794]">AA Avg</span>
+                      </div>
 
-                  {/* AA Score */}
-                  <div className="mb-3 pb-3 border-b border-[#1f1f1f]">
-                    <p className="text-gray-500 text-xs mb-1">AA Avg</p>
-                    <p className="text-[#5EFF6E] font-bold text-lg">
-                      {athlete.topEvents?.find(e => e.event === 'ALL_AROUND')?.averageScore.toFixed(0) || '—'}
-                    </p>
-                  </div>
-
-                  {/* Top Events */}
-                  {athlete.topEvents && athlete.topEvents.length > 0 && (
-                    <div className="space-y-2">
-                      {athlete.topEvents.slice(0, 3).map((eventStat) => (
-                        <div key={eventStat.event} className="flex items-center justify-between text-xs">
-                          <span className="text-gray-400">
-                            {EVENT_DISPLAY_NAMES[eventStat.event].split(' ')[0]}
-                          </span>
-                          <span className="text-[#5EFF6E] font-semibold">
-                            {eventStat.averageScore.toFixed(2)}
-                          </span>
+                      {athlete.topEvents && athlete.topEvents.length > 0 && (
+                        <div className="flex flex-wrap gap-2 mt-4">
+                          {athlete.topEvents.slice(0, 2).map((eventStat) => (
+                            <span key={eventStat.event} className="rounded-md bg-[#1a1a1a] px-3 py-1.5 text-xs font-semibold text-[#a0a0a0]">
+                              <span className="text-[#5EFF6E]">{formatEvent(eventStat.event)}</span> {eventStat.averageScore.toFixed(2)}
+                            </span>
+                          ))}
                         </div>
-                      ))}
+                      )}
                     </div>
-                  )}
+                  </div>
                 </Link>
               );
             })}
@@ -322,4 +308,18 @@ export default function AthletesSearchPage() {
       )}
     </div>
   );
+}
+
+function formatEvent(event: string) {
+  const eventLabels: Record<string, string> = {
+    ALL_AROUND: 'AA',
+    FLOOR: 'FX',
+    HIGH_BAR: 'HB',
+    PARALLEL_BARS: 'PB',
+    POMMEL_HORSE: 'PH',
+    RINGS: 'SR',
+    VAULT: 'VT',
+  };
+
+  return eventLabels[event] ?? event;
 }

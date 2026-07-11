@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { Star } from 'lucide-react';
 
 interface Athlete {
   id: string;
@@ -24,21 +25,21 @@ function getTopEvent(athlete: Athlete): { event: string; score: number } | null 
 export function RecommendedPanel({ athletes }: RecommendedPanelProps) {
   if (athletes.length === 0) {
     return (
-      <div className="text-center py-8 bg-[#1f1f1f] border border-[#2f2f2f] rounded-lg">
+      <div className="text-center py-8 bg-[#111111] border border-[#1f1f1f] rounded-lg">
         <p className="text-gray-400 text-sm">No recommendations available</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-2 bg-[#1f1f1f] border border-[#2f2f2f] rounded-lg p-4">
+    <div className="space-y-2 bg-[#111111] border border-[#1f1f1f] rounded-lg p-4">
       {athletes.slice(0, 4).map((athlete) => {
         const topEvent = getTopEvent(athlete);
         return (
           <Link
             key={athlete.id}
             href={`/dashboard/athletes/${athlete.id}`}
-            className="block p-3 border border-[#2f2f2f] rounded hover:border-[#3f3f3f] transition-colors"
+            className="block p-3 border border-[#1f1f1f] rounded-lg bg-[#0a0a0a] hover:border-[#5EFF6E]/50 transition-colors"
           >
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
@@ -53,7 +54,10 @@ export function RecommendedPanel({ athletes }: RecommendedPanelProps) {
               {topEvent && (
                 <div className="text-right flex-shrink-0">
                   <p className="text-xs text-gray-400">{topEvent.event}</p>
-                  <p className="text-sm font-semibold text-[#5EFF6E]">{topEvent.score.toFixed(1)}</p>
+                  <p className="flex items-center justify-end gap-1 text-sm font-semibold text-[#5EFF6E]">
+                    <Star size={13} />
+                    {topEvent.score.toFixed(1)}
+                  </p>
                 </div>
               )}
             </div>

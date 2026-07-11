@@ -1,25 +1,26 @@
 'use client';
 
-import { CoachActivity, ACTIVITY_TYPES } from '@/lib/api/recruiting';
+import { CoachActivity } from '@/lib/api/recruiting';
+import { CheckCircle2, Eye, FileText, MessageSquare, TrendingUp } from 'lucide-react';
 
 interface ActivityFeedProps {
   activities: CoachActivity[];
 }
 
-function getActivityIcon(type: string): string {
+function getActivityIcon(type: string) {
   switch (type) {
     case 'NEW_SCORE':
-      return '📊';
+      return TrendingUp;
     case 'NEW_POST':
-      return '📝';
+      return FileText;
     case 'REPLY':
-      return '💬';
+      return MessageSquare;
     case 'PROFILE_VIEW':
-      return '👀';
+      return Eye;
     case 'COMMIT':
-      return '✅';
+      return CheckCircle2;
     default:
-      return '•';
+      return TrendingUp;
   }
 }
 
@@ -66,10 +67,14 @@ export function ActivityFeed({ activities }: ActivityFeedProps) {
   }
 
   return (
-    <div className="space-y-3 bg-[#1f1f1f] border border-[#2f2f2f] rounded-lg p-4">
-      {activities.map((activity, idx) => (
-        <div key={idx} className="flex items-start gap-3 py-2 border-b border-[#2f2f2f] last:border-0">
-          <span className="text-xl">{getActivityIcon(activity.type)}</span>
+    <div className="space-y-3 bg-[#111111] border border-[#1f1f1f] rounded-lg p-4">
+      {activities.map((activity, idx) => {
+        const Icon = getActivityIcon(activity.type);
+        return (
+        <div key={idx} className="flex items-start gap-3 py-2 border-b border-[#1f1f1f] last:border-0">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#16391d] text-[#5EFF6E]">
+            <Icon size={16} />
+          </span>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium text-white truncate">
               {getActivityLabel(activity.type)}: <span className="text-[#5EFF6E]">{activity.athleteName}</span>
@@ -78,7 +83,8 @@ export function ActivityFeed({ activities }: ActivityFeedProps) {
           </div>
           <p className="text-xs text-gray-600 flex-shrink-0">{formatTime(activity.createdAt)}</p>
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

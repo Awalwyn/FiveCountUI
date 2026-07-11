@@ -6,16 +6,16 @@ interface StatCardSkeletonProps {
 }
 
 export function StatCardSkeleton({ size = 'small', count = 1 }: StatCardSkeletonProps) {
-  const sizeClasses = size === 'large' ? 'w-96' : 'w-64';
+  const sizeClasses = size === 'large' ? 'w-full max-w-2xl' : 'min-w-[180px] flex-1';
   const cards = Array.from({ length: count });
 
   return (
     <>
       {cards.map((_, i) => (
-        <div key={i} className={`${sizeClasses} border-l-4 border-gray-700 bg-[#1f1f1f] border-r border-b border-t border-[#2f2f2f] rounded-lg p-6`}>
+        <div key={i} className={`${sizeClasses} rounded-lg border border-l-4 border-[#1f1f1f] border-l-[#2f2f2f] bg-[#111111] p-5`}>
           <div className="space-y-3">
-            <div className="h-4 bg-gray-700 rounded w-24 animate-pulse" />
-            <div className="h-8 bg-gray-700 rounded w-16 animate-pulse" />
+            <div className="h-4 bg-[#1f1f1f] rounded w-24 animate-pulse" />
+            <div className="h-8 bg-[#1f1f1f] rounded w-16 animate-pulse" />
           </div>
         </div>
       ))}

@@ -56,16 +56,16 @@ export default function FeedPage() {
       {/* Page Header */}
       <div>
         <h1 className="heading-display text-4xl text-white mb-2">FEED</h1>
-        <p className="text-gray-400">See what's happening in the gymnastics community</p>
+        <p className="text-gray-400">See what&apos;s happening in the gymnastics community</p>
       </div>
 
       {/* Error */}
       {postsError && <div className="error-message">{postsError}</div>}
 
       {/* Two-column layout: Feed + Sidebars */}
-      <div className="grid grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Left column: Feed (2/3 width) */}
-        <div className="col-span-2">
+        <div className="lg:col-span-2">
           <PostFeed
             posts={posts}
             emptyMessage="No posts in the feed yet. Be the first to post!"
@@ -74,7 +74,7 @@ export default function FeedPage() {
         </div>
 
         {/* Right column: Sidebars (1/3 width) */}
-        <div className="space-y-4 sticky top-24">
+        <div className="space-y-4 lg:sticky lg:top-24">
           <TrendingMeetsWidget meets={meets} isLoading={loading} />
           <TopScorersWidget entries={leaderboard} isLoading={loading} />
           <SuggestedAthletesWidget athletes={suggestions} isLoading={loading} />

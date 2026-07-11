@@ -22,7 +22,7 @@ export function PipelineStageCard({ stage, count }: PipelineStageCardProps) {
     <StatCard
       label={color.label}
       value={count}
-      borderColor={color.tailwind}
+      accentColor={color.hex}
       onClick={handleClick}
       size="small"
     />

@@ -5,7 +5,7 @@ import { ReactNode } from 'react';
 interface StatCardProps {
   label: string;
   value?: string | number;
-  borderColor?: string;
+  accentColor?: string;
   onClick?: () => void;
   children?: ReactNode;
   size?: 'small' | 'large';
@@ -14,23 +14,23 @@ interface StatCardProps {
 export function StatCard({
   label,
   value,
-  borderColor = 'blue-500',
+  accentColor = '#5EFF6E',
   onClick,
   children,
   size = 'small',
 }: StatCardProps) {
-  const sizeClasses = size === 'large' ? 'w-96' : 'w-64';
-  const borderClass = `border-l-4 border-${borderColor}`;
+  const sizeClasses = size === 'large' ? 'w-full max-w-2xl' : 'min-w-[180px] flex-1';
 
   return (
     <div
-      className={`${sizeClasses} ${borderClass} bg-[#1f1f1f] border-r border-b border-t border-[#2f2f2f] rounded-lg p-6 ${
-        onClick ? 'cursor-pointer hover:bg-[#252525] transition-colors' : ''
+      className={`${sizeClasses} rounded-lg border border-[#1f1f1f] bg-[#111111] p-5 transition-colors ${
+        onClick ? 'cursor-pointer hover:border-[#5EFF6E]/60 hover:bg-[#141414]' : ''
       }`}
+      style={{ borderLeft: `4px solid ${accentColor}` }}
       onClick={onClick}
     >
-      <h3 className="text-sm font-medium text-gray-500 mb-2">{label}</h3>
-      {children || <p className="text-4xl font-bold text-white">{value}</p>}
+      <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#a0a0a0]">{label}</h3>
+      {children || <p className="font-display text-4xl text-white">{value}</p>}
     </div>
   );
 }

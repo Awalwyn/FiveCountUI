@@ -8,11 +8,11 @@ import { DashboardSidebar } from './DashboardSidebar';
 export function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <MessagesProvider>
-      <div className="flex min-h-screen bg-[#0a0a0a]">
+      <div className="flex h-screen flex-col bg-[#0a0a0a] md:flex-row">
         <DashboardSidebar />
-        <div className="flex-1 flex flex-col">
+        <div className="min-w-0 flex-1 flex flex-col overflow-hidden">
           <DashboardHeader />
-          <main className="flex-1 p-6 overflow-auto">
+          <main className="flex-1 overflow-auto p-4 sm:p-6 lg:p-8">
             {children}
           </main>
         </div>

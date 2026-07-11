@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 export function DashboardHeader() {
   const { user, signOut, role } = useAuth();
@@ -38,17 +39,19 @@ export function DashboardHeader() {
   }
 
   return (
-    <header className="border-b border-[#1f1f1f] px-6 py-4 flex justify-between items-center bg-[#111111]">
+    <header className="sticky top-0 z-40 border-b border-[#1f1f1f] px-4 sm:px-6 py-4 flex justify-between items-center bg-[#0a0a0a]">
       <div className="flex items-center gap-3">
-        <h1 className="heading-display text-2xl text-[#5EFF6E]">FiveCount</h1>
-        <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-[#1f1f1f] text-gray-400 uppercase tracking-wide">
+        <Link href="/dashboard/dashboard" className="font-display text-xl tracking-[2px] text-[#5EFF6E]">
+          FIVECOUNT
+        </Link>
+        <span className="text-xs px-2 py-1 rounded bg-[#1f1f1f] text-[#a0a0a0] uppercase tracking-wide">
           {role}
         </span>
       </div>
       <div className="relative" ref={menuRef}>
         <button
           onClick={() => setMenuOpen(o => !o)}
-          className="flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-[#1f1f1f] transition-colors"
+          className="flex items-center gap-3 rounded-lg border border-transparent px-2 py-1.5 hover:border-[#1f1f1f] hover:bg-[#111111] transition-colors"
           aria-haspopup="menu"
           aria-expanded={menuOpen}
         >
@@ -60,7 +63,7 @@ export function DashboardHeader() {
         {menuOpen && (
           <div
             role="menu"
-            className="absolute right-0 mt-2 w-60 bg-[#111111] border border-[#1f1f1f] rounded-xl shadow-xl py-2 z-50"
+            className="absolute right-0 mt-2 w-60 bg-[#111111] border border-[#1f1f1f] rounded-lg shadow-xl py-2 z-50"
           >
             <div className="px-4 py-2 border-b border-[#1f1f1f]">
               <p className="text-sm text-white font-medium truncate">{displayName}</p>

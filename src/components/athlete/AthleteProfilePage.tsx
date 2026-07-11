@@ -5,7 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { getAthleteByUserId, AthleteProfile } from '@/lib/api/athletes';
 import { getCompetitionResults, CompetitionResult, EventType } from '@/lib/api/competitions';
 import { deletePost, type Post } from '@/lib/api/posts';
-import { getAthletesAwards, Award, deleteAward } from '@/lib/api/awards';
+import { getAthletesAwards, Award } from '@/lib/api/awards';
 import { formatScore } from '@/lib/utils/formatScore';
 import { ProfileFormModal } from '@/components/ProfileFormModal';
 import { PostComposerModal } from '@/components/PostComposerModal';
@@ -15,6 +15,7 @@ import { ScoreProgressionChart } from '@/components/dashboard/ScoreProgressionCh
 import { RecentMeetsSection } from '@/components/dashboard/RecentMeetsSection';
 import { AwardsSection } from '@/components/dashboard/AwardsSection';
 import { PersonalBestsSection } from '@/components/dashboard/PersonalBestsSection';
+import { Check, MapPin, Plus } from 'lucide-react';
 
 export function AthleteProfilePage() {
   const { user } = useAuth();
@@ -97,15 +98,15 @@ export function AthleteProfilePage() {
             </div>
             <div className="flex-1 pt-4">
               <h1 className="heading-display text-3xl md:text-4xl text-white mb-2">Your Name</h1>
-              <p className="text-gray-500 text-sm mb-1">City, State • Class of {new Date().getFullYear()}</p>
+              <p className="text-gray-500 text-sm mb-1">City, State · Class of {new Date().getFullYear()}</p>
               <p className="text-[#5EFF6E] text-sm font-medium mb-4">Club Name</p>
               <p className="text-gray-400 text-sm max-w-lg mb-6">Add your details to complete your profile</p>
               <div className="flex gap-3">
-                <button onClick={() => setIsEditModalOpen(true)} className="bg-[#5EFF6E] text-black hover:bg-[#4ee65d] px-4 py-2 rounded-lg text-sm font-medium">
+                <button onClick={() => setIsEditModalOpen(true)} className="btn-primary text-sm">
                   Edit Profile
                 </button>
-                <button onClick={() => setIsPostComposerOpen(true)} className="border border-[#1f1f1f] text-white hover:bg-[#1f1f1f] px-4 py-2 rounded-lg text-sm font-medium">
-                  + New Post
+                <button onClick={() => setIsPostComposerOpen(true)} className="btn-secondary text-sm flex items-center gap-2">
+                  <Plus size={16} /> New Post
                 </button>
               </div>
             </div>
@@ -128,6 +129,7 @@ export function AthleteProfilePage() {
   const initials = `${athlete.firstName[0]}${athlete.lastName[0]}`.toUpperCase();
   const aaPeak = results.filter(r => r.eventType === 'ALL_AROUND').reduce((max, r) => Math.max(max, r.score), 0);
   const scoresCount = new Set(results.map(r => `${r.meetName}|${r.meetDate}`)).size;
+  const athleteWithGpa = athlete as AthleteProfile & { gpa?: number };
 
   return (
     <div className="space-y-6">
@@ -156,12 +158,12 @@ export function AthleteProfilePage() {
               {athlete.firstName} {athlete.lastName}
             </h1>
             <div className="flex items-center gap-2 text-sm text-gray-500 mb-1">
-              <span>📍 {athlete.city}, {athlete.state}</span>
-              <span>•</span>
+              <span className="inline-flex items-center gap-1.5"><MapPin size={14} /> {athlete.city}, {athlete.state}</span>
+              <span>·</span>
               <span>Class of {athlete.gradYear}</span>
               {athlete.instagramHandle && (
                 <>
-                  <span>•</span>
+                  <span>·</span>
                   <a href={`https://instagram.com/${athlete.instagramHandle}`} target="_blank" rel="noopener noreferrer" className="text-gray-500 hover:text-gray-400">
                     @{athlete.instagramHandle}
                   </a>
@@ -175,15 +177,15 @@ export function AthleteProfilePage() {
             <div className="flex gap-3">
               <button
                 onClick={() => setIsEditModalOpen(true)}
-                className="bg-[#5EFF6E] text-black hover:bg-[#4ee65d] px-4 py-2 rounded-lg text-sm font-medium"
+                className="btn-primary text-sm"
               >
                 Edit Profile
               </button>
               <button
                 onClick={() => setIsPostComposerOpen(true)}
-                className="border border-[#1f1f1f] text-white hover:bg-[#1f1f1f] px-4 py-2 rounded-lg text-sm font-medium"
+                className="btn-secondary text-sm flex items-center gap-2"
               >
-                + New Post
+                <Plus size={16} /> New Post
               </button>
             </div>
           </div>
@@ -196,7 +198,7 @@ export function AthleteProfilePage() {
             <p className="text-xs text-gray-500">AA Peak</p>
           </div>
           <div className="text-center">
-            <p className="text-white text-2xl font-bold">{(athlete as any).gpa ? (athlete as any).gpa.toFixed(2) : '—'}</p>
+            <p className="text-white text-2xl font-bold">{athleteWithGpa.gpa ? athleteWithGpa.gpa.toFixed(2) : '—'}</p>
             <p className="text-xs text-gray-500">GPA</p>
           </div>
           <div className="text-center">
@@ -209,7 +211,7 @@ export function AthleteProfilePage() {
           </div>
           <div className="text-center flex flex-col items-center gap-2">
             <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#5EFF6E] to-[#4ee65d] flex items-center justify-center text-sm font-bold shadow-lg shadow-[#5EFF6E]/50">
-              ✓
+              <Check size={18} />
             </div>
             <p className="text-xs text-gray-500">
               {athlete.commitStatus === 'OPEN_TO_RECRUITING' ? 'Open' :
